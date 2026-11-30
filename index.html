@@ -70,6 +70,17 @@ h2{font-size:21px;margin:0 0 18px;line-height:1.6;color:var(--navy2)}
 .services li:last-child{border-bottom:0}
 .services svg{flex:none;width:22px;height:22px}
 
+/* شاشة الترحيب */
+.intro{text-align:center}
+.intro .hi{width:74px;height:74px;margin:0 auto 10px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;background:linear-gradient(135deg,#e4f2fc,#cfe6f7);box-shadow:0 6px 16px rgba(26,127,193,.2);animation:pop .6s ease both}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.intro h2{margin-bottom:8px;font-size:22px}
+.intro .lead{color:var(--muted);font-size:15.5px;line-height:1.8;margin:0 0 16px}
+.pts{list-style:none;padding:0;margin:0 0 14px;text-align:right}
+.pts li{display:flex;align-items:center;gap:12px;padding:11px 12px;margin-bottom:8px;background:var(--soft);border:1px solid var(--line);border-radius:14px;font-weight:600;font-size:15px;color:var(--navy2);opacity:0;animation:in .45s ease forwards}
+.pts li:nth-child(1){animation-delay:.15s}.pts li:nth-child(2){animation-delay:.3s}.pts li:nth-child(3){animation-delay:.45s}.pts li:nth-child(4){animation-delay:.6s}
+.pts i{font-style:normal;flex:none;width:36px;height:36px;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;box-shadow:0 2px 6px rgba(11,74,117,.1)}
+.tip{background:#fff8e1;border:1px solid #f5d77a;color:#7a5a00;border-radius:12px;padding:10px 12px;font-size:14px;margin:0 0 4px;line-height:1.7}
 .opt{display:block;width:100%;padding:14px;margin-bottom:10px;border:2px solid var(--line);border-radius:14px;background:#f7fafd;font-size:17px;cursor:pointer;transition:.2s;color:var(--ink);font-weight:600}
 .opt:hover{border-color:var(--blue);background:#eaf4fc;transform:translateY(-1px)}
 .think{text-align:center;padding:26px 0 18px}
@@ -236,7 +247,22 @@ function home(){
     '<ul class="services">'+sv.map(s=>'<li>'+PLANE+'<span>'+s+'</span></li>').join("")+'</ul>'+
     '<button class="btn blue big" onclick="start()">ابدأ التقييم الآن</button></div>';
 }
-function start(){ barw.classList.remove("hide"); next(); }
+function start(){
+  const pts=[
+    ["⏱️","تقييم دقيق لملفك في أقل من دقيقتين"],
+    ["🏛️","نرشّحلك السفارة الأنسب لحالتك"],
+    ["🛠️","نحدد نقاط الضعف ونعالجها معاك قبل التقديم"],
+    ["🔒","بياناتك محفوظة عندنا ومش هتتشارك مع أي جهة"]
+  ];
+  box.innerHTML='<div class="intro q">'+
+    '<div class="hi">🤝</div>'+
+    '<h2>أهلاً بيك! إحنا هنا لخدمتك</h2>'+
+    '<p class="lead">إجاباتك بتساعدنا نقيّم ملفك صح، ونوجّهك للسفارة اللي تناسبك، ونوفّر عليك وقت ومجهود ورفض ممكن تتجنبه.</p>'+
+    '<ul class="pts">'+pts.map(p=>'<li><i>'+p[0]+'</i><span>'+p[1]+'</span></li>').join("")+'</ul>'+
+    '<p class="tip">💡 مفيش إجابة صح وإجابة غلط. جاوب بصراحة عشان النتيجة تطلع دقيقة.</p>'+
+    '<button class="btn blue big" onclick="go()">يلا نبدأ</button></div>';
+}
+function go(){ barw.classList.remove("hide"); next(); }
 
 /* شاشة "بيفكر" بين الأسئلة */
 const THINK=["جاري تحليل إجابتك...","نراجع بياناتك...","لحظة من فضلك...","نقارن بياناتك بمعايير القبول...","نجهز السؤال التالي..."];
