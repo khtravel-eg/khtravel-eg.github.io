@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KH Travel | تقييم أهلية فيزا شنجن</title>
+<title>KH Travel | تقييم أهلية تأشيرة السياحة</title>
 <meta name="theme-color" content="#0b4a75">
 <link rel="icon" id="fav">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -81,6 +81,22 @@ h2{font-size:21px;margin:0 0 18px;line-height:1.6;color:var(--navy2)}
 .pts li:nth-child(1){animation-delay:.15s}.pts li:nth-child(2){animation-delay:.3s}.pts li:nth-child(3){animation-delay:.45s}.pts li:nth-child(4){animation-delay:.6s}
 .pts i{font-style:normal;flex:none;width:36px;height:36px;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;box-shadow:0 2px 6px rgba(11,74,117,.1)}
 .tip{background:#fff8e1;border:1px solid #f5d77a;color:#7a5a00;border-radius:12px;padding:10px 12px;font-size:14px;margin:0 0 4px;line-height:1.7}
+/* الأوراق المطلوبة */
+.docs{text-align:right;background:#f6fafd;border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;margin:14px 0 4px}
+.docs h3{margin:0 0 8px;font-size:17px;color:var(--navy)}
+.docs .dl{margin:8px 0 2px;font-weight:700;font-size:14px;color:var(--muted)}
+.docs ul{margin:0;padding-right:20px;font-size:14.5px;line-height:1.8}
+.docs ul.ex li{color:var(--navy2);font-weight:600}
+.docs .note{margin:10px 0 0;font-size:12.5px;color:var(--muted)}
+/* اختيار الدولة */
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cc{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px 12px;border:2px solid var(--line);border-radius:16px;background:#f7fafd;cursor:pointer;transition:.2s;color:var(--navy2)}
+.cc:hover{border-color:var(--blue);background:#eaf4fc;transform:translateY(-2px);box-shadow:0 8px 18px rgba(26,127,193,.15)}
+.cc img{width:52px;height:36px;object-fit:cover;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.18);margin-bottom:4px}
+.cc .globe{font-size:30px;line-height:36px;margin-bottom:4px}
+.cc b{font-size:16.5px}.cc small{font-size:12.5px;color:var(--muted)}
+.cc.wide{grid-column:1/-1;flex-direction:row;justify-content:center;gap:10px}
+.cc.wide .globe{margin:0}
 .opt{display:block;width:100%;padding:14px;margin-bottom:10px;border:2px solid var(--line);border-radius:14px;background:#f7fafd;font-size:17px;cursor:pointer;transition:.2s;color:var(--ink);font-weight:600}
 .opt:hover{border-color:var(--blue);background:#eaf4fc;transform:translateY(-1px)}
 .think{text-align:center;padding:26px 0 18px}
@@ -166,22 +182,38 @@ document.documentElement.style.setProperty("--logo","url('"+LOGO+"')");
 document.getElementById("hlogo").src=LOGO;
 document.getElementById("fav").href=LOGO;
 
+const COUNTRIES = [
+  {v:"شنجن (الاتحاد الأوروبي)", n:"شنجن", sub:"الاتحاد الأوروبي", f:"eu"},
+  {v:"إنجلترا", n:"إنجلترا", sub:"المملكة المتحدة", f:"gb"},
+  {v:"أمريكا", n:"أمريكا", sub:"الولايات المتحدة", f:"us"},
+  {v:"كندا", n:"كندا", sub:"Canada", f:"ca"},
+  {v:"أستراليا", n:"أستراليا", sub:"Australia", f:"au"},
+  {v:"ألبانيا", n:"ألبانيا", sub:"Albania", f:"al"},
+  {v:"دولة أخرى", n:"دولة أخرى", sub:"قولنا عليها في الآخر", f:""}
+];
+function cname(a){ const c=COUNTRIES.find(c=>c.v===a.country); return !c||!c.f ? "الدولة اللي هتسافرها" : c.n; }
+function isSch(a){ return a.country===COUNTRIES[0].v; }
+
 const Q = [
+ {id:"country", t:"مهتم تسافر أنهي دولة؟", h:"الدولة المطلوبة", o:COUNTRIES.map(c=>c.v), grid:true},
  {id:"marital", t:"ما هي حالتك الاجتماعية؟", o:["أعزب","متزوج"]},
  {id:"kids", t:"هل لديك أطفال؟", o:["نعم","لا"], show:a=>a.marital==="متزوج"},
  {id:"age", t:"كم عمرك؟", o:["أصغر من 20","20 - 25","26 - 29","30 - 40","أكبر من 40"]},
  {id:"gov", t:"في أي محافظة تقيم؟", o:["بحيرة / إسكندرية / مطروح","محافظة أخرى (القاهرة، الغربية ... إلخ)"]},
- {id:"prev", t:"هل قدمت على فيزا شنجن من قبل؟", o:["نعم","لا"]},
+ {id:"prev", h:"هل قدم على فيزا الدولة دي من قبل؟", t:a=>"هل قدمت على فيزا "+cname(a)+" من قبل؟", o:["نعم","لا"]},
  {id:"rej", t:"هل تعرضت لرفض من قبل؟", o:["نعم","لا"], show:a=>a.prev==="نعم"},
  {id:"rejwhy", t:"ما سبب الرفض السابق؟", o:["شكوك في العودة لمصر","عدم مصداقية الأوراق","عدم توضيح غرض السفر","سبب آخر أو لا أعرف"], show:a=>a.rej==="نعم"},
- {id:"got", t:"هل حصلت على شنجن من قبل؟", o:["نعم","لا"], show:a=>a.prev==="نعم" && a.rej==="لا"},
+ {id:"got", h:"هل حصل على فيزا الدولة دي من قبل؟", t:a=>"هل حصلت على فيزا "+cname(a)+" من قبل؟", o:["نعم","لا"], show:a=>a.prev==="نعم" && a.rej==="لا"},
  {id:"bank", t:"هل لديك حساب بنكي عليه حركة سحب وإيداع آخر 6 شهور؟", o:["نعم","لا"]},
  {id:"bank2", t:"هل لديك أكثر من حساب بنكي؟", o:["نعم","لا"], show:a=>a.bank==="نعم"},
  {id:"work", t:"ما هو إثبات عملك؟", o:["خطاب HR","سجل تجاري وبطاقة ضريبية","لا يوجد"]},
  {id:"cr", t:"كم مرّ على السجل التجاري؟", o:["أقل من سنة","من سنة إلى سنة ونصف","أكثر من سنة ونصف"], show:a=>a.work==="سجل تجاري وبطاقة ضريبية"},
  {id:"prop", t:"هل تمتلك عقارات أو أملاك؟", o:["نعم","لا"]},
- {id:"trav", t:"هل سافرت خارج مصر من قبل (غير شنجن)؟", o:["نعم","لا"]},
- {id:"dest", t:"هل تحتاج السفر لدولة شنجن معينة؟", o:["نعم","لا"]}
+ {id:"trav", h:"هل سافر خارج مصر من قبل؟", t:a=>"هل سافرت خارج مصر من قبل"+(isSch(a)?" (غير شنجن)":"")+"؟", o:["نعم","لا"]},
+ {id:"dest", t:"هل تحتاج السفر لدولة شنجن معينة؟", o:["نعم","لا"], show:isSch},
+ {id:"albv", t:"هل معاك فيزا شنجن أو أمريكا أو إنجلترا متعددة الدخول، سارية، واستخدمتها قبل كده؟", h:"ألبانيا: معاه فيزا شنجن/أمريكا/إنجلترا سارية ومستخدمة؟", o:["نعم","لا"], show:a=>a.country==="ألبانيا"},
+ {id:"usint", t:"السفارة الأمريكية بتعمل مقابلة شخصية. تحب نجهزك ليها؟", h:"أمريكا: تجهيز للمقابلة؟", o:["أيوه، محتاج تجهيز","لا، جاهز للمقابلة"], show:a=>a.country==="أمريكا"},
+ {id:"cabio", t:"عملت بصمة لتأشيرة كندا خلال آخر 10 سنين؟", h:"كندا: بصمة خلال آخر 10 سنين؟", o:["نعم","لا"], show:a=>a.country==="كندا"}
 ];
 
 /* ===== حساب النسبة: المجموع 100 =====
@@ -203,7 +235,7 @@ function calc(a){
     {label:"الحالة الاجتماعية والأطفال", got:a.marital==="متزوج"?(14+(a.kids==="نعم"?4:2)):0, max:18},
     {label:"الحساب البنكي", got:(bank?26:0)+(bank&&a.bank2==="نعم"?2:0), max:28},
     {label:"إثبات العمل", got:work, max:18},
-    {label:"سجل الشنجن", got:hist, max:16},
+    {label:"سجل التأشيرات السابق", got:hist, max:16},
     {label:"الأملاك والسفر", got:(a.prop==="نعم"?3:0)+(a.trav==="نعم"?3:0), max:6}
   ];
   const got=groups.reduce((s,g)=>s+g.got,0), max=groups.reduce((s,g)=>s+g.max,0);
@@ -219,7 +251,58 @@ function weakList(a){
   if(a.bank==="لا") w.push("لا توجد حركة بنكية آخر 6 شهور");
   if(a.work==="لا يوجد") w.push("لا يوجد إثبات عمل");
   if(a.cr==="أقل من سنة"||a.cr==="من سنة إلى سنة ونصف") w.push("السجل التجاري حديث (أقل من سنة ونصف)");
+  if(a.usint==="أيوه، محتاج تجهيز") w.push("محتاج تجهيز لمقابلة السفارة الأمريكية");
   return w;
+}
+
+/* ===== الأوراق الإضافية لكل دولة (تأشيرة سياحة) ===== */
+const BASE_DOCS=["جواز سفر ساري 6 شهور على الأقل بعد تاريخ الرجوع","كشف حساب بنكي آخر 6 شهور مختوم من البنك","إثبات عمل: خطاب HR بالمرتب والإجازة، أو سجل تجاري وبطاقة ضريبية","صور شخصية حديثة بخلفية بيضا","حجز طيران وفندق أو برنامج الرحلة"];
+function extraDocs(a){
+  const c=a.country, d=[];
+  if(isSch(a)){
+    d.push("تأمين طبي للسفر بتغطية لا تقل عن 30,000 يورو");
+    d.push(a.marital==="متزوج"?"مستخرج قيد عائلي":"مستخرج قيد فردي");
+    if(a.prev!=="نعم") d.push("شهادة تحركات من المجمع (لأول مرة تقدم على شنجن)");
+    d.push("ترجمة كشف الحساب والمستندات العربي");
+    d.push("بصمة في مركز التأشيرات (مش هتحتاجها لو بصمت لشنجن في مصر خلال آخر 4 سنين)");
+  } else if(c==="إنجلترا"){
+    d.push("التقديم أونلاين على موقع الحكومة البريطانية gov.uk");
+    d.push("بصمة وصورة في مركز التأشيرات البريطاني في القاهرة");
+    d.push("أصل وصورة من كل المستندات");
+    d.push("ترجمة إنجليزي معتمدة لأي مستند عربي");
+    d.push("كشف الحساب لازم يوضح مصدر الفلوس، مش الرصيد بس");
+  } else if(c==="أمريكا"){
+    d.push("استمارة DS-160 أونلاين");
+    d.push("دفع الرسوم وحجز ميعاد المقابلة على موقع السفارة الأمريكية");
+    d.push("مقابلة شخصية في السفارة الأمريكية بجاردن سيتي");
+    d.push("صورة 5×5 سم بخلفية بيضا");
+    d.push("إثباتات ارتباطك بمصر: شغل، أملاك، أسرة");
+  } else if(c==="كندا"){
+    d.push("التقديم أونلاين على موقع الهجرة الكندية IRCC");
+    d.push("نموذج بيانات العائلة IMM 5645");
+    if(a.cabio!=="نعم") d.push("بصمة في مركز VFS كندا بالقاهرة (لو سنك من 14 لـ 79)");
+    d.push("ترجمة إنجليزي أو فرنساوي للمستندات العربي");
+    d.push("خطة الرحلة بالتفصيل");
+  } else if(c==="أستراليا"){
+    d.push("التقديم أونلاين على ImmiAccount (فيزا زيارة 600)");
+    d.push("ترجمة إنجليزي للمستندات العربي");
+    d.push("ممكن يطلبوا كشف طبي أو بصمة أو فيش جنائي");
+  } else if(c==="ألبانيا"){
+    if(a.albv==="نعم") return ["غالباً تقدر تدخل ألبانيا من غير فيزا لمدة 90 يوم بالفيزا اللي معاك، والمستشار هيتأكد معاك من شروطها"];
+    d.push("التقديم على الفيزا الإلكترونية لألبانيا أونلاين (e-visa.al)");
+    d.push("تأمين طبي للسفر");
+  } else {
+    return ["المستشار هيقولك الأوراق المطلوبة حسب الدولة اللي هتسافرها"];
+  }
+  return d;
+}
+function docsBlock(a){
+  const ex=extraDocs(a);
+  const albFree=a.country==="ألبانيا"&&a.albv==="نعم";
+  return '<div class="docs"><h3>📄 '+(albFree?'دخول ألبانيا':'الأوراق المطلوبة لتأشيرة '+cname(a))+'</h3>'+
+    (albFree||!COUNTRIES.find(c=>c.v===a.country&&c.f)?'':'<p class="dl">الأساسية:</p><ul>'+BASE_DOCS.map(x=>'<li>'+x+'</li>').join("")+'</ul><p class="dl">الإضافية لتأشيرة '+cname(a)+':</p>')+
+    '<ul class="ex">'+ex.map(x=>'<li>'+x+'</li>').join("")+'</ul>'+
+    '<p class="note">الشروط ممكن تتغير، والمستشار هيأكدلك القائمة النهائية قبل التقديم.</p></div>';
 }
 
 let ans={}, step=0, lead={name:"",phone:"",notes:""}, sent=false, busy=false;
@@ -242,7 +325,7 @@ function home(){
   const sv=["تجهيز ملفات التأشيرات","حجز مواعيد السفارات","ملء نماذج طلبات التأشيرات","استشارات الهجرة والدراسة بالخارج","توثيق وتصديق المستندات من الخارجية والسفارات"];
   box.innerHTML='<div class="home q">'+
     '<img class="logo" src="'+LOGO+'" alt="KH Travel">'+
-    '<h1>اعرف نسبة قبولك في فيزا شنجن</h1>'+
+    '<h1>اعرف نسبة قبولك في تأشيرة السياحة</h1>'+
     '<p class="lead">أجب عن أسئلة قصيرة في أقل من دقيقتين، واحصل على تقييم مبدئي لملفك ونقاط القوة والضعف فيه.</p>'+
     '<ul class="services">'+sv.map(s=>'<li>'+PLANE+'<span>'+s+'</span></li>').join("")+'</ul>'+
     '<button class="btn blue big" onclick="start()">ابدأ التقييم الآن</button></div>';
@@ -279,7 +362,15 @@ function next(){
   if(step>=Q.length) return notes();
   const q=Q[step];
   bar.style.width=(step/(Q.length+2)*90)+"%";
-  box.innerHTML='<div class="q"><h2>'+q.t+'</h2>'+q.o.map((o,i)=>'<button class="opt" onclick="pick('+i+')">'+o+'</button>').join("")+'</div>';
+  if(q.grid){
+    box.innerHTML='<div class="q"><h2>'+q.t+'</h2><p class="sub" style="margin-top:-10px">تأشيرات السياحة والزيارة فقط. اختار الدولة عشان نقيّم ملفك على شروطها</p><div class="cgrid">'+
+      COUNTRIES.map((c,i)=>'<button class="cc'+(c.f?'':' wide')+'" onclick="pick('+i+')">'+
+        (c.f?'<img src="https://flagcdn.com/w80/'+c.f+'.png" alt="" loading="eager">':'<span class="globe">🌍</span>')+
+        '<b>'+c.n+'</b><small>'+c.sub+'</small></button>').join("")+'</div></div>';
+    return;
+  }
+  const qt=typeof q.t==="function"?q.t(ans):q.t;
+  box.innerHTML='<div class="q"><h2>'+qt+'</h2>'+q.o.map((o,i)=>'<button class="opt" onclick="pick('+i+')">'+o+'</button>').join("")+'</div>';
 }
 function pick(i){
   if(busy) return;
@@ -324,10 +415,11 @@ function waLink(phone,text){ return "https://wa.me/"+phone+"?text="+encodeURICom
 
 function result(){
   bar.style.width="100%";
-  const r=calc(ans), pct=r.pct, ok=pct>=THRESHOLD, weak=weakList(ans);
+  const r=calc(ans), albFree=ans.country==="ألبانيا"&&ans.albv==="نعم";
+  const pct=albFree?Math.max(r.pct,95):r.pct, ok=pct>=THRESHOLD, weak=weakList(ans);
   sendToSheet(pct, ok, weak);
   const body=" أنا "+lead.name+". نتيجة تقييم ملفي "+pct+"% "+
-    (ok?"وأريد البدء في إجراءات التقديم على فيزا شنجن.":"وأريد حجز استشارة لمعالجة نقاط الضعف في ملفي.");
+    (ok?"وأريد البدء في إجراءات التقديم على فيزا "+(ans.country||"")+".":"وأريد حجز استشارة لمعالجة نقاط الضعف في ملفي.");
   const btns=CONTACTS.map(c=>
     '<div class="ct"><div class="who"><b>تواصل مع '+c.name+'</b><span>+'+c.phone+'</span></div>'+
     '<a class="wa" target="_blank" rel="noopener" title="واتساب" href="'+waLink(c.phone,"مرحباً "+c.name+"،"+body)+'">'+WA_I+'</a>'+
@@ -337,8 +429,8 @@ function result(){
     return '<div class="row"><div class="lb"><span>'+g.label+'</span><span>'+g.got+' / '+g.max+'</span></div><div class="tr"><i data-w="'+Math.round(k*100)+'" style="background:'+col+'"></i></div></div>';
   }).join("");
   box.innerHTML='<div class="res q"><div class="pct '+(ok?'ok':'no')+'"><span id="pn">0</span>%</div>'+
-   '<h2>'+(ok?'ملفك مؤهل مبدئياً للتقديم':'نسبة القبول أقل من المطلوب')+'</h2>'+
-   '<div class="rows">'+rows+'</div>'+
+   '<h2>'+(albFree?'ممكن تدخل ألبانيا من غير فيزا 🎉':(ok?'ملفك مؤهل مبدئياً لتأشيرة '+cname(ans):'نسبة القبول أقل من المطلوب'))+'</h2>'+
+   (albFree?'':'<div class="rows">'+rows+'</div>')+docsBlock(ans)+
    (ok?'<p class="sub">تواصل مع أحد المستشارين لبدء التقديم:</p>'
       :(weak.length?'<p class="sub">نقاط تحتاج معالجة:</p><ul class="weak">'+weak.map(w=>'<li>'+w+'</li>').join("")+'</ul>':'')+'<p class="sub">احجز استشارة مع أحد المستشارين لمعالجة نقاط الضعف:</p>')+
    btns+'</div>';
@@ -350,7 +442,7 @@ function result(){
 function sendToSheet(pct, ok, weak){
   if(sent || SHEET_URL.indexOf("http")!==0) return;
   sent=true;
-  const headers=["الوقت","الاسم","الواتساب","النسبة","الحالة","نقاط الضعف","ملاحظات العميل"].concat(Q.map(q=>q.t));
+  const headers=["الوقت","الاسم","الواتساب","النسبة","الحالة","نقاط الضعف","ملاحظات العميل"].concat(Q.map(q=>q.h||q.t));
   const row=[new Date().toLocaleString("ar-EG"), lead.name, "'"+lead.phone, pct+"%", ok?"مؤهل":"غير مؤهل", weak.join(" | "), lead.notes||"-"]
             .concat(Q.map(q=>ans[q.id]||"-"));
   try{
