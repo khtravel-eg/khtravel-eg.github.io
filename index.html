@@ -88,6 +88,17 @@ h2{font-size:21px;margin:0 0 18px;line-height:1.6;color:var(--navy2)}
 .docs ul{margin:0;padding-right:20px;font-size:14.5px;line-height:1.8}
 .docs ul.ex li{color:var(--navy2);font-weight:600}
 .docs .note{margin:10px 0 0;font-size:12.5px;color:var(--muted)}
+/* صفحة البيانات */
+.why{background:#eef6fc;border:1px solid #cfe3f3;border-radius:14px;padding:12px 14px;margin:-6px 0 14px;font-size:15px;line-height:1.8;color:var(--navy2)}
+.why>b:first-child{display:block;color:var(--navy);margin-bottom:2px}
+/* المحتوى المقفول */
+.locked{position:relative;margin:16px 0 6px;text-align:right}
+.lock{border:1.5px solid var(--line);border-radius:16px;background:#f6fafd;padding:12px 14px;margin-bottom:10px;overflow:hidden}
+.lh{font-weight:700;color:var(--navy);font-size:15.5px;margin-bottom:8px}
+.blur{filter:blur(5px);user-select:none;pointer-events:none}
+.blur span{display:block;height:11px;margin:9px 0;border-radius:6px;background:linear-gradient(90deg,#9db8cf,#c5d6e4)}
+.unlock{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;border-radius:16px;padding:14px 16px;font-size:15px;line-height:1.8;text-align:center;box-shadow:0 10px 22px rgba(11,74,117,.25)}
+.unlock b{display:block;font-size:17px;margin-bottom:2px}
 /* اختيار الدولة */
 .cgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cc{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px 12px;border:2px solid var(--line);border-radius:16px;background:#f7fafd;cursor:pointer;transition:.2s;color:var(--navy2)}
@@ -322,28 +333,19 @@ document.getElementById("fc").innerHTML=CONTACTS.map(c=>
 /* الصفحة الرئيسية */
 function home(){
   barw.classList.add("hide");
-  const sv=["تجهيز ملفات التأشيرات","حجز مواعيد السفارات","ملء نماذج طلبات التأشيرات","استشارات الهجرة والدراسة بالخارج","توثيق وتصديق المستندات من الخارجية والسفارات"];
-  box.innerHTML='<div class="home q">'+
-    '<img class="logo" src="'+LOGO+'" alt="KH Travel">'+
-    '<h1>اعرف نسبة قبولك في تأشيرة السياحة</h1>'+
-    '<p class="lead">أجب عن أسئلة قصيرة في أقل من دقيقتين، واحصل على تقييم مبدئي لملفك ونقاط القوة والضعف فيه.</p>'+
-    '<ul class="services">'+sv.map(s=>'<li>'+PLANE+'<span>'+s+'</span></li>').join("")+'</ul>'+
-    '<button class="btn blue big" onclick="start()">ابدأ التقييم الآن</button></div>';
-}
-function start(){
   const pts=[
     ["⏱️","تقييم دقيق لملفك في أقل من دقيقتين"],
     ["🏛️","نرشّحلك السفارة الأنسب لحالتك"],
     ["🛠️","نحدد نقاط الضعف ونعالجها معاك قبل التقديم"],
     ["🔒","بياناتك محفوظة عندنا ومش هتتشارك مع أي جهة"]
   ];
-  box.innerHTML='<div class="intro q">'+
-    '<div class="hi">🤝</div>'+
-    '<h2>أهلاً بيك! إحنا هنا لخدمتك</h2>'+
-    '<p class="lead">إجاباتك بتساعدنا نقيّم ملفك صح، ونوجّهك للسفارة اللي تناسبك، ونوفّر عليك وقت ومجهود ورفض ممكن تتجنبه.</p>'+
+  box.innerHTML='<div class="home q">'+
+    '<img class="logo" src="'+LOGO+'" alt="KH Travel">'+
+    '<h1>اعرف نسبة قبولك في تأشيرة السياحة</h1>'+
+    '<p class="lead">أهلاً بيك! إحنا هنا لخدمتك. إجاباتك بتساعدنا نقيّم ملفك صح، ونوجّهك للسفارة اللي تناسبك، ونوفّر عليك وقت ومجهود ورفض ممكن تتجنبه.</p>'+
     '<ul class="pts">'+pts.map(p=>'<li><i>'+p[0]+'</i><span>'+p[1]+'</span></li>').join("")+'</ul>'+
     '<p class="tip">💡 مفيش إجابة صح وإجابة غلط. جاوب بصراحة عشان النتيجة تطلع دقيقة.</p>'+
-    '<button class="btn blue big" onclick="go()">يلا نبدأ</button></div>';
+    '<button class="btn blue big" onclick="go()">ابدأ التقييم الآن</button></div>';
 }
 function go(){ barw.classList.remove("hide"); next(); }
 
@@ -392,12 +394,14 @@ function saveNotes(){
 }
 function contact(){
   bar.style.width="94%";
-  box.innerHTML='<div class="q"><h2>آخر خطوة: بياناتك للتواصل</h2>'+
+  box.innerHTML='<div class="q"><h2>آخر خطوة وتظهرلك نتيجتك 🎯</h2>'+
+   '<div class="why"><b>ليه محتاجين بياناتك؟</b>'+
+   'عشان <b>أستاذة ولاء</b> أو <b>أستاذة أسماء</b> يتواصلوا معاك بنفسهم، ويراجعوا ملفك، ويساعدوك تطلع <b>تأشيرة '+cname(ans)+'</b> بأقل مجهود.</div>'+
    '<input type="text" id="nm" placeholder="الاسم" autocomplete="name">'+
    '<input type="tel" id="ph" placeholder="رقم الواتساب (مثال: 01001234567)" autocomplete="tel" inputmode="tel">'+
    '<label class="consent"><input type="checkbox" id="ck"><span>أوافق على حفظ بياناتي وإجاباتي والتواصل معي بخصوص طلبي.</span></label>'+
    '<div class="err" id="er"></div>'+
-   '<button class="btn blue" onclick="submitContact()">اعرف نتيجتك</button></div>';
+   '<button class="btn blue big" onclick="submitContact()">اعرف نتيجتك</button></div>';
 }
 function submitContact(){
   const nm=document.getElementById("nm").value.trim();
@@ -418,8 +422,7 @@ function result(){
   const r=calc(ans), albFree=ans.country==="ألبانيا"&&ans.albv==="نعم";
   const pct=albFree?Math.max(r.pct,95):r.pct, ok=pct>=THRESHOLD, weak=weakList(ans);
   sendToSheet(pct, ok, weak);
-  const body=" أنا "+lead.name+". نتيجة تقييم ملفي "+pct+"% "+
-    (ok?"وأريد البدء في إجراءات التقديم على فيزا "+(ans.country||"")+".":"وأريد حجز استشارة لمعالجة نقاط الضعف في ملفي.");
+  const body=" أنا "+lead.name+". نتيجة تقييم ملفي "+pct+"%، وعايز أعرف نقاط الضعف والأوراق المطلوبة وأبدأ في تأشيرة "+cname(ans)+".";
   const btns=CONTACTS.map(c=>
     '<div class="ct"><div class="who"><b>تواصل مع '+c.name+'</b><span>+'+c.phone+'</span></div>'+
     '<a class="wa" target="_blank" rel="noopener" title="واتساب" href="'+waLink(c.phone,"مرحباً "+c.name+"،"+body)+'">'+WA_I+'</a>'+
@@ -428,11 +431,18 @@ function result(){
     const k=g.got/g.max, col=k>=0.75?"#1d9a6c":(k>=0.5?"#e0a020":"#d64545");
     return '<div class="row"><div class="lb"><span>'+g.label+'</span><span>'+g.got+' / '+g.max+'</span></div><div class="tr"><i data-w="'+Math.round(k*100)+'" style="background:'+col+'"></i></div></div>';
   }).join("");
+  const nDocs=extraDocs(ans).length+(albFree?0:BASE_DOCS.length);
+  /* المحتوى المقفول: سطور وهمية متغبشة، والتفاصيل الحقيقية مع المستشار */
+  const fake=n=>Array.from({length:n},(_,i)=>'<span style="width:'+(60+((i*37)%35))+'%"></span>').join("");
+  const lock=(title,n)=>'<div class="lock"><div class="lh">🔒 '+title+'</div><div class="blur">'+fake(Math.min(Math.max(n,3),5))+'</div></div>';
   box.innerHTML='<div class="res q"><div class="pct '+(ok?'ok':'no')+'"><span id="pn">0</span>%</div>'+
-   '<h2>'+(albFree?'ممكن تدخل ألبانيا من غير فيزا 🎉':(ok?'ملفك مؤهل مبدئياً لتأشيرة '+cname(ans):'نسبة القبول أقل من المطلوب'))+'</h2>'+
-   (albFree?'':'<div class="rows">'+rows+'</div>')+docsBlock(ans)+
-   (ok?'<p class="sub">تواصل مع أحد المستشارين لبدء التقديم:</p>'
-      :(weak.length?'<p class="sub">نقاط تحتاج معالجة:</p><ul class="weak">'+weak.map(w=>'<li>'+w+'</li>').join("")+'</ul>':'')+'<p class="sub">احجز استشارة مع أحد المستشارين لمعالجة نقاط الضعف:</p>')+
+   '<h2>'+(albFree?'ممكن تدخل ألبانيا من غير فيزا 🎉':(ok?'ملفك مؤهل مبدئياً لتأشيرة '+cname(ans):'ملفك محتاج شوية شغل قبل التقديم'))+'</h2>'+
+   (albFree?'':'<div class="rows">'+rows+'</div>')+
+   '<div class="locked">'+
+     (albFree?'':lock(weak.length?'نقاط الضعف في ملفك ('+weak.length+')':'تقييم المستشار لملفك',weak.length))+
+     lock((albFree?'شروط دخول ألبانيا':'الأوراق المطلوبة لتأشيرة '+cname(ans))+' ('+nDocs+')',nDocs)+
+     '<div class="unlock"><b>عايز تعرف التفاصيل؟</b>كلم أستاذة ولاء أو أستاذة أسماء دلوقتي، هيشرحولك '+(albFree?'شروط الدخول':'نقاط الضعف والأوراق المطلوبة')+' ويبدأوا معاك في تأشيرة '+cname(ans)+'.</div>'+
+   '</div>'+
    btns+'</div>';
   const t0=performance.now(), pn=document.getElementById("pn");
   (function tick(t){ const k=Math.min(1,(t-t0)/1100); pn.textContent=Math.round(pct*k); if(k<1) requestAnimationFrame(tick); })(t0);
