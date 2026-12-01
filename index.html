@@ -108,7 +108,7 @@ h2{font-size:21px;margin:0 0 18px;line-height:1.6;color:var(--navy2)}
 .blur{filter:blur(5px);user-select:none;pointer-events:none}
 .blur span{display:block;height:11px;margin:9px 0;border-radius:6px;background:linear-gradient(90deg,#9db8cf,#c5d6e4)}
 .unlock{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;border-radius:16px;padding:14px 16px;font-size:15px;line-height:1.8;text-align:center;box-shadow:0 10px 22px rgba(11,74,117,.25)}
-.unlock b{display:block;font-size:17px;margin-bottom:2px}
+.unlock b{display:block;font-size:17px;margin-bottom:6px;line-height:1.6}
 /* اختيار الدولة */
 .cgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cc{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px 12px;border:2px solid var(--line);border-radius:16px;background:#f7fafd;cursor:pointer;transition:.2s;color:var(--navy2)}
@@ -477,7 +477,7 @@ function result(){
    '<div class="locked">'+
      (albFree?'':lock(weak.length?'نقاط الضعف في ملفك ('+weak.length+')':'تقييم المستشار لملفك',weak.length))+
      lock((albFree?'شروط دخول ألبانيا':'الأوراق المطلوبة لتأشيرة '+cname(ans))+' ('+nDocs+')',nDocs)+
-     '<div class="unlock"><b>عايز تعرف التفاصيل؟</b>كلم أستاذة ولاء أو أستاذة أسماء دلوقتي، هيشرحولك '+(albFree?'شروط الدخول':'نقاط الضعف والأوراق المطلوبة')+' ويبدأوا معاك في تأشيرة '+cname(ans)+'.</div>'+
+     '<div class="unlock"><b>للاستفسار عن التفاصيل وبدء إجراءات التقديم'+(albFree?'':' على تأشيرة '+cname(ans))+'</b>تواصل مع فريقنا المتخصص، وسنساعدك في تقييم حالتك، وتوضيح نقاط القوة والضعف، وتجهيز المستندات المطلوبة، ومتابعة ملفك خطوة بخطوة حتى موعد التقديم في السفارة.</div>'+
    '</div>'+
    btns+'</div>';
   const t0=performance.now(), pn=document.getElementById("pn");
