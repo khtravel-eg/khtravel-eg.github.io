@@ -88,6 +88,16 @@ h2{font-size:21px;margin:0 0 18px;line-height:1.6;color:var(--navy2)}
 .docs ul{margin:0;padding-right:20px;font-size:14.5px;line-height:1.8}
 .docs ul.ex li{color:var(--navy2);font-weight:600}
 .docs .note{margin:10px 0 0;font-size:12.5px;color:var(--muted)}
+/* سؤال الجاهزية */
+.ready{margin:14px 0 6px;padding:14px;border:2px solid var(--blue);border-radius:18px;background:linear-gradient(180deg,#f2f8fd,#fff);box-shadow:0 10px 24px rgba(26,127,193,.15);animation:in .5s ease .6s both}
+.ready .rq{font-weight:800;font-size:18px;color:var(--navy);margin-bottom:10px}
+.rb{display:block;width:100%;text-align:right;padding:12px 14px;margin-bottom:8px;border:2px solid var(--line);border-radius:14px;background:#fff;font-size:15.5px;font-weight:700;color:var(--navy2);cursor:pointer;transition:.2s}
+.rb:hover{border-color:var(--blue);background:#eaf4fc;transform:translateY(-1px)}
+.ready.done{animation:none}
+.ready.done p{margin:6px 0 4px;font-size:15px;line-height:1.8;color:var(--ink)}
+.ready.done .rq{font-size:16px;margin-bottom:0}
+.ready.g{border-color:#1d9a6c;background:#eefaf4}.ready.y{border-color:#e0a020;background:#fff9e8}.ready.w{border-color:#b9c3cc;background:#f6f8fa}
+.rchg{background:none;border:0;color:var(--blue);font-size:13px;cursor:pointer;text-decoration:underline;padding:0}
 /* صفحة البيانات */
 .why{background:#eef6fc;border:1px solid #cfe3f3;border-radius:14px;padding:12px 14px;margin:-6px 0 14px;font-size:15px;line-height:1.8;color:var(--navy2)}
 .why>b:first-child{display:block;color:var(--navy);margin-bottom:2px}
@@ -207,6 +217,7 @@ function isSch(a){ return a.country===COUNTRIES[0].v; }
 
 const Q = [
  {id:"country", t:"مهتم تسافر أنهي دولة؟", h:"الدولة المطلوبة", o:COUNTRIES.map(c=>c.v), grid:true},
+ {id:"when", t:"إمتى ناوي تسافر؟", h:"ميعاد السفر", o:["خلال شهر","من شهر لـ 3 شهور","لسه مش محدد"]},
  {id:"marital", t:"ما هي حالتك الاجتماعية؟", o:["أعزب","متزوج"]},
  {id:"kids", t:"هل لديك أطفال؟", o:["نعم","لا"], show:a=>a.marital==="متزوج"},
  {id:"age", t:"كم عمرك؟", o:["أصغر من 20","20 - 25","26 - 29","30 - 40","أكبر من 40"]},
@@ -316,7 +327,7 @@ function docsBlock(a){
     '<p class="note">الشروط ممكن تتغير، والمستشار هيأكدلك القائمة النهائية قبل التقديم.</p></div>';
 }
 
-let ans={}, step=0, lead={name:"",phone:"",notes:""}, sent=false, busy=false;
+let ans={}, step=0, lead={name:"",phone:"",notes:"",id:Date.now().toString(36)+Math.random().toString(36).slice(2,6)}, sent=false, busy=false, sentAt=0;
 const box=document.getElementById("box"), bar=document.getElementById("p"), barw=document.getElementById("barw");
 function visible(q){ return !q.show || q.show(ans); }
 
@@ -415,6 +426,31 @@ function submitContact(){
   think(["جاري حساب نسبة القبول...","نراجع نقاط القوة والضعف في ملفك...","نجهز تقريرك..."], 3000, result);
 }
 
+
+/* ===== سؤال الجاهزية بعد النتيجة ===== */
+const READY=[
+  {k:"g", t:"🟢 أيوه، جاهز أبدأ دلوقتي وكلموني", v:"🟢 جاهز يبدأ دلوقتي", c:"#b7e1cd",
+   m:"تمام! 🎉 أستاذة ولاء أو أستاذة أسماء هيكلموك قريب جداً. ولو حابب تبدأ على طول، كلمهم دلوقتي على واتساب 👇"},
+  {k:"y", t:"🟡 محتاج أفكر شوية، كلموني كمان كام يوم", v:"🟡 يتكلم بعد كام يوم", c:"#fce8b2",
+   m:"ولا يهمك 👍 هنكلمك خلال كام يوم نطمّن عليك ونجاوب على أي سؤال. ولو عندك استفسار قبلها، إحنا موجودين 👇"},
+  {k:"w", t:"⚪ حابب أعرف نتيجتي بس دلوقتي", v:"⚪ عايز يعرف النتيجة بس", c:"#e8eaed",
+   m:"تمام، نتيجتك محفوظة عندنا. ولو غيّرت رأيك في أي وقت، كلمنا وهنكمّل معاك من حيث وقفنا 👇"}
+];
+function readyBlock(){
+  return '<div class="ready" id="rdy"><div class="rq">هل أنت مستعد للتقديم؟</div>'+
+    READY.map((r,i)=>'<button class="rb" onclick="ready('+i+')">'+r.t+'</button>').join("")+'</div>';
+}
+function ready(i){
+  const r=READY[i], el=document.getElementById("rdy");
+  if(el.dataset.done) return;
+  el.dataset.done=1;
+  el.className="ready done "+r.k;
+  el.innerHTML='<div class="rq">'+r.t+'</div><p>'+r.m+'</p><button class="rchg" onclick="rechoose()">غيّر اختيارك</button>';
+  updateReady(r.v,r.c);
+  if(i===0){ const c=document.querySelector(".ct"); if(c) c.scrollIntoView({behavior:"smooth",block:"center"}); }
+}
+function rechoose(){ const el=document.getElementById("rdy"); el.outerHTML=readyBlock(); }
+
 function waLink(phone,text){ return "https://wa.me/"+phone+"?text="+encodeURIComponent(text); }
 
 function result(){
@@ -436,7 +472,7 @@ function result(){
   const fake=n=>Array.from({length:n},(_,i)=>'<span style="width:'+(60+((i*37)%35))+'%"></span>').join("");
   const lock=(title,n)=>'<div class="lock"><div class="lh">🔒 '+title+'</div><div class="blur">'+fake(Math.min(Math.max(n,3),5))+'</div></div>';
   box.innerHTML='<div class="res q"><div class="pct '+(ok?'ok':'no')+'"><span id="pn">0</span>%</div>'+
-   '<h2>'+(albFree?'ممكن تدخل ألبانيا من غير فيزا 🎉':(ok?'ملفك مؤهل مبدئياً لتأشيرة '+cname(ans):'ملفك محتاج شوية شغل قبل التقديم'))+'</h2>'+
+   '<h2>'+(albFree?'ممكن تدخل ألبانيا من غير فيزا 🎉':(ok?'ملفك مؤهل مبدئياً لتأشيرة '+cname(ans):'ملفك محتاج شوية شغل قبل التقديم'))+'</h2>'+readyBlock()+
    (albFree?'':'<div class="rows">'+rows+'</div>')+
    '<div class="locked">'+
      (albFree?'':lock(weak.length?'نقاط الضعف في ملفك ('+weak.length+')':'تقييم المستشار لملفك',weak.length))+
@@ -452,12 +488,22 @@ function result(){
 function sendToSheet(pct, ok, weak){
   if(sent || SHEET_URL.indexOf("http")!==0) return;
   sent=true;
-  const headers=["الوقت","الاسم","الواتساب","النسبة","الحالة","نقاط الضعف","ملاحظات العميل"].concat(Q.map(q=>q.h||q.t));
-  const row=[new Date().toLocaleString("ar-EG"), lead.name, "'"+lead.phone, pct+"%", ok?"مؤهل":"غير مؤهل", weak.join(" | "), lead.notes||"-"]
-            .concat(Q.map(q=>ans[q.id]||"-"));
+  sentAt=Date.now();
+  const headers=["الوقت","الاسم","الواتساب","النسبة","الحالة","الجاهزية","نقاط الضعف","ملاحظات العميل"].concat(Q.map(q=>q.h||q.t)).concat(["ID"]);
+  const row=[new Date().toLocaleString("ar-EG"), lead.name, "'"+lead.phone, pct+"%", ok?"مؤهل":"غير مؤهل", "لم يجب بعد", weak.join(" | "), lead.notes||"-"]
+            .concat(Q.map(q=>ans[q.id]||"-")).concat([lead.id]);
+  post({headers:headers,row:row});
+}
+function post(data){
+  if(SHEET_URL.indexOf("http")!==0) return;
   try{
-    fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({headers:headers,row:row})}).catch(()=>{});
+    fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)}).catch(()=>{});
   }catch(e){}
+}
+/* تحديث الجاهزية في نفس سطر العميل */
+function updateReady(value,color){
+  const wait=Math.max(0,2500-(Date.now()-sentAt));
+  setTimeout(()=>post({update:true,id:lead.id,value:value,color:color}),wait);
 }
 home();
 </script>
