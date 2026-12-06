@@ -376,7 +376,14 @@ function home(){
     '<button class="btn blue big" onclick="go()">ابدأ التقييم الآن</button></div>';
 }
 /* ===== تتبع Meta Pixel لكل خطوة ===== */
-function track(ev,params,custom){ try{ if(window.fbq) fbq(custom?'trackCustom':'track',ev,params||{}); }catch(e){} }
+/* رقم ثابت لكل زائر عشان نعد الأشخاص مش المرات */
+const VISITOR=(function(){ try{ let v=localStorage.getItem("kh_vid"); if(!v){ v="v"+Date.now().toString(36)+Math.random().toString(36).slice(2,7); localStorage.setItem("kh_vid",v);} return v; }catch(e){ return "v"+Date.now().toString(36)+Math.random().toString(36).slice(2,7); } })();
+function track(ev,params,custom,sheetOnly){
+  if(!sheetOnly){ try{ if(window.fbq) fbq(custom?'trackCustom':'track',ev,params||{}); }catch(e){} }
+  /* نفس الخطوة بتتسجل في شيت العملاء (تاب سجل الخطوات) */
+  const p=params||{}, detail=[p.country||p.content_name,p.question,p.readiness,p.method,p.consultant,p.score!==undefined?p.score+"%":""].filter(Boolean).join(" | ");
+  try{ if(SHEET_URL.indexOf("http")===0) fetch(SHEET_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({log:true,visitor:VISITOR,event:ev,detail:detail})}).catch(()=>{}); }catch(e){}
+}
 function go(){ track('StartAssessment',{},true); barw.classList.remove("hide"); next(); }
 
 /* شاشة "بيفكر" بين الأسئلة */
@@ -532,6 +539,7 @@ function updateReady(value,color){
   setTimeout(()=>post({update:true,id:lead.id,value:value,color:color}),wait);
 }
 home();
+track('PageView',{},false,true);
 </script>
 </body>
 </html>
