@@ -98,6 +98,15 @@ h2{font-size:21px;margin:0 0 18px;line-height:1.6;color:var(--navy2)}
 .ready.done .rq{font-size:16px;margin-bottom:0}
 .ready.g{border-color:#1d9a6c;background:#eefaf4}.ready.y{border-color:#e0a020;background:#fff9e8}.ready.w{border-color:#b9c3cc;background:#f6f8fa}
 .rchg{background:none;border:0;color:var(--blue);font-size:13px;cursor:pointer;text-decoration:underline;padding:0}
+/* الصفحة الرئيسية: الزرار يبان من غير سكرول على الموبايل */
+.home .logo{width:46%;max-width:180px;margin:0 auto 2px}
+.home h1{font-size:21px;line-height:1.45;margin:2px 0 6px}
+.home .lead{font-size:14.5px;line-height:1.75;margin:0 0 12px}
+.home .cta{margin-top:0;animation:pulse 2.2s ease-in-out 1.2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 8px 18px rgba(26,127,193,.3)}50%{box-shadow:0 8px 26px rgba(26,127,193,.6);transform:translateY(-1px)}}
+.home .hint{margin:8px 0 14px;font-size:13px;color:var(--muted)}
+.home .pts li{padding:9px 12px;font-size:14.5px}
+@media (max-height:740px){header{padding-top:8px}header img{height:36px}main{padding-top:8px;align-items:flex-start}.card{padding-top:20px}}
 /* صفحة البيانات */
 .why{background:#eef6fc;border:1px solid #cfe3f3;border-radius:14px;padding:12px 14px;margin:-6px 0 14px;font-size:15px;line-height:1.8;color:var(--navy2)}
 .why>b:first-child{display:block;color:var(--navy);margin-bottom:2px}
@@ -371,6 +380,8 @@ function home(){
     '<img class="logo" src="'+LOGO+'" alt="KH Travel">'+
     '<h1>اعرف نسبة قبولك في تأشيرة السياحة</h1>'+
     '<p class="lead">أهلاً بيك! إحنا هنا لخدمتك. إجاباتك بتساعدنا نقيّم ملفك صح، ونوجّهك للسفارة اللي تناسبك، ونوفّر عليك وقت ومجهود ورفض ممكن تتجنبه.</p>'+
+    '<button class="btn blue big cta" onclick="go()">ابدأ التقييم الآن ←</button>'+
+    '<p class="hint">⏱️ أقل من دقيقتين · مجاناً</p>'+
     '<ul class="pts">'+pts.map(p=>'<li><i>'+p[0]+'</i><span>'+p[1]+'</span></li>').join("")+'</ul>'+
     '<p class="tip">💡 مفيش إجابة صح وإجابة غلط. جاوب بصراحة عشان النتيجة تطلع دقيقة.</p>'+
     '<button class="btn blue big" onclick="go()">ابدأ التقييم الآن</button></div>';
