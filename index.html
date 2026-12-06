@@ -167,6 +167,23 @@ footer::before{content:"";position:absolute;left:0;right:0;top:-22px;height:24px
 .copy{margin-top:14px;font-size:12.5px;color:#9fc3dd}
 @media (max-width:420px){.fc{grid-template-columns:1fr}.card{padding:22px 18px 24px}}
 </style>
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '2327267264784208');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=2327267264784208&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
 </head>
 <body>
 <header>
@@ -327,7 +344,7 @@ function docsBlock(a){
     '<p class="note">الشروط ممكن تتغير، والمستشار هيأكدلك القائمة النهائية قبل التقديم.</p></div>';
 }
 
-let ans={}, step=0, lead={name:"",phone:"",notes:"",id:Date.now().toString(36)+Math.random().toString(36).slice(2,6)}, sent=false, busy=false, sentAt=0;
+let ans={}, step=0, lead={name:"",phone:"",notes:"",id:Date.now().toString(36)+Math.random().toString(36).slice(2,6)}, sent=false, busy=false, sentAt=0, qn=0;
 const box=document.getElementById("box"), bar=document.getElementById("p"), barw=document.getElementById("barw");
 function visible(q){ return !q.show || q.show(ans); }
 
@@ -358,7 +375,9 @@ function home(){
     '<p class="tip">💡 مفيش إجابة صح وإجابة غلط. جاوب بصراحة عشان النتيجة تطلع دقيقة.</p>'+
     '<button class="btn blue big" onclick="go()">ابدأ التقييم الآن</button></div>';
 }
-function go(){ barw.classList.remove("hide"); next(); }
+/* ===== تتبع Meta Pixel لكل خطوة ===== */
+function track(ev,params,custom){ try{ if(window.fbq) fbq(custom?'trackCustom':'track',ev,params||{}); }catch(e){} }
+function go(){ track('StartAssessment',{},true); barw.classList.remove("hide"); next(); }
 
 /* شاشة "بيفكر" بين الأسئلة */
 const THINK=["جاري تحليل إجابتك...","نراجع بياناتك...","لحظة من فضلك...","نقارن بياناتك بمعايير القبول...","نجهز السؤال التالي..."];
@@ -374,6 +393,7 @@ function next(){
   while(step<Q.length && !visible(Q[step])) step++;
   if(step>=Q.length) return notes();
   const q=Q[step];
+  qn++; track('Question_'+qn,{question:q.h||(typeof q.t==="function"?q.t(ans):q.t),country:ans.country||""},true);
   bar.style.width=(step/(Q.length+2)*90)+"%";
   if(q.grid){
     box.innerHTML='<div class="q"><h2>'+q.t+'</h2><p class="sub" style="margin-top:-10px">تأشيرات السياحة والزيارة فقط. اختار الدولة عشان نقيّم ملفك على شروطها</p><div class="cgrid">'+
@@ -387,6 +407,7 @@ function next(){
 }
 function pick(i){
   if(busy) return;
+  if(Q[step].id==="country") track('SelectCountry',{country:Q[step].o[i]},true);
   ans[Q[step].id]=Q[step].o[i];
   step++;
   const m=[THINK[Math.floor(Math.random()*3)], THINK[3+Math.floor(Math.random()*2)]];
@@ -394,6 +415,7 @@ function pick(i){
 }
 
 function notes(){
+  track('NotesPage',{country:ans.country||""},true);
   bar.style.width="88%";
   box.innerHTML='<div class="q"><h2>حابب تضيف أي بيانات أو حاجة خاصة بحالتك؟</h2>'+
    '<textarea id="nt" rows="5" placeholder="اختياري: اكتب أي تفاصيل تحب نعرفها عن حالتك"></textarea>'+
@@ -404,6 +426,7 @@ function saveNotes(){
   contact();
 }
 function contact(){
+  track('ContactFormView',{country:ans.country||""},true);
   bar.style.width="94%";
   box.innerHTML='<div class="q"><h2>آخر خطوة وتظهرلك نتيجتك 🎯</h2>'+
    '<div class="why"><b>ليه محتاجين بياناتك؟</b>'+
@@ -423,6 +446,7 @@ function submitContact(){
   if(!/^\d{10,15}$/.test(ph)){er.textContent="رقم الواتساب غير صحيح";return;}
   if(!document.getElementById("ck").checked){er.textContent="لازم توافق على حفظ البيانات للمتابعة";return;}
   lead.name=nm; lead.phone=ph;
+  track('Lead',{content_name:ans.country||""});
   think(["جاري حساب نسبة القبول...","نراجع نقاط القوة والضعف في ملفك...","نجهز تقريرك..."], 3000, result);
 }
 
@@ -443,6 +467,7 @@ function readyBlock(){
 function ready(i){
   const r=READY[i], el=document.getElementById("rdy");
   if(el.dataset.done) return;
+  track('ReadyToApply',{readiness:r.v,country:ans.country||""},true);
   el.dataset.done=1;
   el.className="ready done "+r.k;
   el.innerHTML='<div class="rq">'+r.t+'</div><p>'+r.m+'</p><button class="rchg" onclick="rechoose()">غيّر اختيارك</button>';
@@ -458,11 +483,12 @@ function result(){
   const r=calc(ans), albFree=ans.country==="ألبانيا"&&ans.albv==="نعم";
   const pct=albFree?Math.max(r.pct,95):r.pct, ok=pct>=THRESHOLD, weak=weakList(ans);
   sendToSheet(pct, ok, weak);
+  track('ViewResult',{score:pct,qualified:ok?'yes':'no',country:ans.country||''},true);
   const body=" أنا "+lead.name+". نتيجة تقييم ملفي "+pct+"%، وعايز أعرف نقاط الضعف والأوراق المطلوبة وأبدأ في تأشيرة "+cname(ans)+".";
   const btns=CONTACTS.map(c=>
     '<div class="ct"><div class="who"><b>تواصل مع '+c.name+'</b><span>+'+c.phone+'</span></div>'+
-    '<a class="wa" target="_blank" rel="noopener" title="واتساب" href="'+waLink(c.phone,"مرحباً "+c.name+"،"+body)+'">'+WA_I+'</a>'+
-    '<a class="tel" title="اتصال" href="tel:+'+c.phone+'">'+TEL_I+'</a></div>').join("");
+    '<a class="wa" target="_blank" rel="noopener" title="واتساب" onclick="track(\'Contact\',{method:\'whatsapp\',consultant:\''+c.name+'\',country:ans.country||\'\'})" href="'+waLink(c.phone,"مرحباً "+c.name+"،"+body)+'">'+WA_I+'</a>'+
+    '<a class="tel" title="اتصال" onclick="track(\'Contact\',{method:\'call\',consultant:\''+c.name+'\',country:ans.country||\'\'})" href="tel:+'+c.phone+'">'+TEL_I+'</a></div>').join("");
   const rows=r.groups.map(g=>{
     const k=g.got/g.max, col=k>=0.75?"#1d9a6c":(k>=0.5?"#e0a020":"#d64545");
     return '<div class="row"><div class="lb"><span>'+g.label+'</span><span>'+g.got+' / '+g.max+'</span></div><div class="tr"><i data-w="'+Math.round(k*100)+'" style="background:'+col+'"></i></div></div>';
